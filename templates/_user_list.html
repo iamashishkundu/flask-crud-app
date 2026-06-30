@@ -1,0 +1,11 @@
+{% for user in users %}
+    <li>
+        <span>{{ user[1] }} (Age: {{ user[2] }})</span>
+        <div>
+            <a href="{{ url_for('update_user_route', id=user[0]) }}">Edit</a>
+            <a href="{{ url_for('delete_user_route', id=user[0]) }}" class="delete-link">Delete</a>
+        </div>
+    </li>
+{% else %}
+    <li class="no-results">No users found{% if search %} for "{{ search }}"{% endif %}.</li>
+{% endfor %}

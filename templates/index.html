@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flask CRUD App</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f7f7f7;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        h1, h2 {
+            text-align: center;
+            color: #4CAF50;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        input[type="text"], input[type="number"] {
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        button {
+            padding: 10px;
+            font-size: 16px;
+            background-color: #4CAF50;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        .error-message {
+            background-color: #FFEBEE;
+            color: #C62828;
+            padding: 10px 15px;
+            border-radius: 5px;
+            border: 1px solid #FFCDD2;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .search-row {
+            display: flex;
+            flex-direction: row;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .search-row input[type="text"] {
+            flex: 1;
+        }
+
+        .search-row button,
+        .search-row a.clear-link {
+            white-space: nowrap;
+        }
+
+        a.clear-link {
+            display: inline-flex;
+            align-items: center;
+            padding: 10px 16px;
+            border-radius: 5px;
+            text-decoration: none;
+            color: #555;
+            border: 1px solid #ccc;
+        }
+
+        a.clear-link:hover {
+            background-color: #eee;
+        }
+
+        .no-results {
+            text-align: center;
+            color: #888;
+            padding: 20px 0;
+        }
+
+        .user-list {
+            list-style-type: none;
+            padding: 0;
+            margin-top: 20px;
+        }
+
+        .user-list li {
+            background-color: #f9f9f9;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-list li a {
+            text-decoration: none;
+            color: #007BFF;
+            padding: 5px 10px;
+            margin: 0 5px;
+        }
+
+        .user-list li a:hover {
+            background-color: #007BFF;
+            color: white;
+            border-radius: 5px;
+        }
+
+        .delete-link {
+            color: #FF5722;
+        }
+
+        .delete-link:hover {
+            background-color: #FF5722;
+            color: white;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>User Management</h1>
+
+        {% if error %}
+            <div class="error-message">{{ error }}</div>
+        {% endif %}
+
+        <h2>Add New User</h2>
+        <form action="/add_user" method="POST">
+            <input type="text" id="name" name="name" placeholder="Enter Name" required>
+            <input type="number" id="age" name="age" placeholder="Enter Age" required>
+            <button type="submit">Add User</button>
+        </form>
+
+        <h2>Users List</h2>
+
+        <div class="search-row">
+            <input type="text" id="search-input" placeholder="Search by name..." value="{{ search }}">
+            {% if search %}
+                <a href="/" class="clear-link" id="clear-search">Clear</a>
+            {% endif %}
+        </div>
+
+        <ul class="user-list" id="user-list">
+            {% include '_user_list.html' %}
+        </ul>
+    </div>
+
+    <script>
+        
+        const searchInput = document.getElementById('search-input');
+        const userList = document.getElementById('user-list');
+        let debounceTimer;
+
+        searchInput.addEventListener('input', function () {
+            clearTimeout(debounceTimer);
+            const value = searchInput.value.trim();
+
+            debounceTimer = setTimeout(function () {
+                runSearch(value);
+            }, 700); 
+        });
+
+        function runSearch(value) {
+            const url = new URL(window.location.origin + '/search_users');
+            if (value) {
+                url.searchParams.set('search', value);
+            }
+
+            const pageUrl = new URL(window.location.origin + '/');
+            if (value) {
+                pageUrl.searchParams.set('search', value);
+            }
+            window.history.replaceState({}, '', pageUrl);
+
+            fetch(url)
+                .then(function (response) {
+                    return response.text();
+                })
+                .then(function (html) {
+                    userList.innerHTML = html;
+                })
+                .catch(function () {
+                    console.error('Search request failed.');
+                });
+        }
+
+        const clearLink = document.getElementById('clear-search');
+        if (clearLink) {
+            clearLink.addEventListener('click', function (event) {
+                event.preventDefault();
+                searchInput.value = '';
+                clearLink.remove();
+                runSearch('');
+                searchInput.focus();
+            });
+        }
+    </script>
+</body>
+</html>
